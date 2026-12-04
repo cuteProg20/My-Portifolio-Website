@@ -1,5 +1,13 @@
 RewriteEngine On
 RewriteBase /
+
+# Canonical host and HTTPS: 301 all secondary hosts and subdomains to www.co.tz.
+RewriteCond %{HTTP_HOST} !^www\.janethbagera\.co\.tz$ [NC]
+RewriteRule ^ https://www.janethbagera.co.tz%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://www.janethbagera.co.tz%{REQUEST_URI} [R=301,L]
+
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

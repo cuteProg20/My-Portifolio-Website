@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { PROJECTS } from '../../data/projects.data';
@@ -161,6 +162,8 @@ import { Project } from '../../core/models/project.model';
 })
 export class ProjectDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private title = inject(Title);
+  private meta = inject(Meta);
   project: Project | undefined;
   relatedProjects: Project[] = [];
 
@@ -169,6 +172,11 @@ export class ProjectDetailsComponent implements OnInit {
       const id = params.get('id');
       this.project = PROJECTS.find(p => p.id === id);
       if (this.project) {
+        this.title.setTitle(`${this.project.title} | Janeth Bagera`);
+        this.meta.updateTag({
+          name: 'description',
+          content: this.project.shortDescription,
+        });
         this.relatedProjects = PROJECTS
           .filter(p => p.id !== id && p.category === this.project!.category)
           .slice(0, 3);
