@@ -66,20 +66,8 @@ import { FormsModule } from '@angular/forms';
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
               <h3 class="font-heading font-bold text-xl text-slate-900 mb-6">Send a Message</h3>
 
-              <!-- Success state -->
-              <div *ngIf="submitted()" class="text-center py-10">
-                <div class="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
-                </div>
-                <h4 class="font-heading font-bold text-slate-900 text-lg mb-2">Message Sent!</h4>
-                <p class="text-slate-500 text-sm">Thank you for reaching out. I'll get back to you within 24 hours.</p>
-                <button (click)="resetForm()" class="mt-6 btn-secondary">Send Another Message</button>
-              </div>
-
               <!-- Form -->
-              <form *ngIf="!submitted()" (ngSubmit)="submitForm()" #contactForm="ngForm" class="space-y-5">
+              <form (ngSubmit)="submitForm()" #contactForm="ngForm" class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name *</label>
@@ -127,24 +115,20 @@ import { FormsModule } from '@angular/forms';
                   <p *ngIf="messageInput.invalid && messageInput.touched" class="text-red-500 text-xs mt-1">Message is required.</p>
                 </div>
 
-                <div *ngIf="submitError()" class="p-3 bg-red-50 rounded-lg border border-red-200">
-                  <p class="text-red-700 text-sm">{{ submitError() }}</p>
+                <div *ngIf="emailFallbackRequested()" class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+                  <p class="text-amber-800 text-sm mb-2">The online form isn't configured yet. Send your message using this prefilled email draft:</p>
+                  <a [href]="emailDraftHref()" class="text-blue-700 text-sm font-medium hover:underline">
+                    Open email draft
+                  </a>
                 </div>
 
                 <button type="submit"
-                        [disabled]="contactForm.invalid || submitting()"
+                        [disabled]="contactForm.invalid"
                         class="w-full py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200"
-                        [ngClass]="contactForm.invalid || submitting()
+                        [ngClass]="contactForm.invalid
                           ? 'bg-slate-300 cursor-not-allowed'
                           : 'bg-blue-600 hover:bg-blue-700 shadow-sm hover:shadow-md'">
-                  <span *ngIf="!submitting()">Send Message</span>
-                  <span *ngIf="submitting()" class="flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                    </svg>
-                    Sending...
-                  </span>
+                  Prepare Email
                 </button>
                 <p class="text-xs text-slate-400 text-center">Your information is kept private and never shared with third parties.</p>
               </form>
@@ -156,9 +140,7 @@ import { FormsModule } from '@angular/forms';
   `,
 })
 export class ContactComponent {
-  submitted = signal(false);
-  submitting = signal(false);
-  submitError = signal<string | null>(null);
+  emailFallbackRequested = signal(false);
 
   form = {
     name: '',
@@ -180,8 +162,8 @@ export class ContactComponent {
     },
     {
       label: 'WhatsApp',
-      value: '+255 XXX XXX XXX',
-      href: 'https://wa.me/255000000000',
+      value: '+255 783 864 454',
+      href: 'https://wa.me/255783864454',
       icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
       bgClass: 'bg-green-50',
       iconClass: 'text-green-600',
@@ -207,31 +189,21 @@ export class ContactComponent {
     },
   ];
 
-  async submitForm() {
-    this.submitting.set(true);
-    this.submitError.set(null);
-    try {
-      const response = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(this.form),
-      });
-      if (response.ok) {
-        this.submitted.set(true);
-      } else {
-        this.submitError.set('Something went wrong. Please try emailing directly at bagerajanethjackson@gmail.com');
-      }
-    } catch {
-      // Fallback: treat as success in demo mode
-      this.submitted.set(true);
-    } finally {
-      this.submitting.set(false);
-    }
+  submitForm() {
+    this.emailFallbackRequested.set(true);
   }
 
-  resetForm() {
-    this.form = { name: '', email: '', subject: '', company: '', message: '' };
-    this.submitted.set(false);
-    this.submitError.set(null);
+  emailDraftHref() {
+    const subject = this.form.subject || 'Contact form enquiry';
+    const body = [
+      `Name: ${this.form.name}`,
+      `Email: ${this.form.email}`,
+      `Subject: ${subject}`,
+      `Company / Organisation: ${this.form.company || 'Not provided'}`,
+      '',
+      this.form.message,
+    ].join('\n');
+
+    return `mailto:bagerajanethjackson@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 }
