@@ -1,0 +1,8 @@
+{
+  "name": "my-portifolio-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/janeth-portfolio/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
